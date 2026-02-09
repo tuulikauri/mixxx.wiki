@@ -1,3 +1,5 @@
+This guide aims to orient Mixxx developers to Doxygen comments, encourage their inclusion in code, and for the adventurous or documentation-hungry, generate their own local Doxygen documentation.
+
 # What is Doxygen?
 Doxygen is an automatic documentation generator that generates linked documentation by reading and formatting the source code and appropriately formatted comments. It also automatically generates graphical inheritance diagrams for C++ classes. 
 
