@@ -7,17 +7,21 @@ https://graphviz.org/
 - graphviz; windows_10_cmake_Release_graphviz-install-14.1.2-win64.exe
 
 # Doxyfile Config
-To enable pretty graph pictures:
+To enable graph pictures:
 - `HAVE_DOT               = YES`
 - `DOT_PATH               = "C:\Program Files\Graphviz\bin"`
 
 For single-file windows help, `*.chm` docs, tell Doxygen to generate the `*.hhp`, `*.hhk` and `*.hhc`
 - `GENERATE_HTMLHELP      = YES`
 
-- Provide a few template Doxyfiles for various Mixxx formats, that devs can use and tweak for their local Doxygen outputs
+TODO: Provide a few template Doxyfiles for various Mixxx formats, that devs can use and tweak for their local Doxygen outputs
 
-# Visual Studio (for Integration into the IDE)
-## Visual Studio 2022 Config
+# Generating
+It takes a few minutes, perhaps up to 30 minutes on a slower computer for doxygen to read all the codebase the first time.
+## CLI
+`C:\msys64\home\tuuli\mixxx> doxygen Doxyfile`
+## Visual Studio (for Integration into the IDE)
+### Visual Studio 2022 Config
 - Tools->External Tools
 - Title: `doxygen`
 - Command: `C:\Program Files\doxygen\bin\doxygen.exe`
@@ -25,9 +29,8 @@ For single-file windows help, `*.chm` docs, tell Doxygen to generate the `*.hhp`
 - Initial Directory: `$(SolutionDir)`
 - Use output window: `tick, yes`
 
-## Running and Output
+### Running and Output
 - Tools->Doxygen
-- It takes a few minutes, perhaps up to 30 minutes on a slower computer for doxygen to read all the codebase the first time
 - In the output window, for doxygen (same dropdown as you would select and see cmake or build output; select doxygen instead) you'll see:
 
 ```
@@ -93,10 +96,45 @@ type lookup cache used 13485/65536 hits=76463 misses=16767
 symbol lookup cache used 50889/65536 hits=202705 misses=50889
 finished...
 ```
-TODO: What are these misses? Whats the impact?
+The type lookup cache and symbol lookup cache report indicates if additional cache size might be beneficial to Doxygen running faster, at the expense of more memory usage. 
 
 The `WARNING` messages can be removed by updating the Doxyfile. This introduces many changes in the capitalization in the file, and some properties removed/added; so it's recommended to commit separately from intended changes to the Doxyfile settings.
 `C:\msys64\home\tuuli\mixxx> doxygen -u`
+Comments inside the Doxyfile are generally overwritten in an update. Using two `##` symbols instead of one `#` for a comment will preserve the comment when the Doxyfile is updated, otherwise comments will be removed / updated in an update (TODO: Test this)
+
+`C:\msys64\home\tuuli\mixxx> doxygen -u`
+
+```
+warning: Tag 'OUTPUT_TEXT_DIRECTION' at line 102 of file 'Doxyfile' has become obsolete.
+         This tag has been removed.
+warning: Tag 'TCL_SUBST' at line 270 of file 'Doxyfile' has become obsolete.
+         This tag has been removed.
+warning: Tag 'COLS_IN_ALPHA_INDEX' at line 1133 of file 'Doxyfile' has become obsolete.
+         This tag has been removed.
+warning: Tag 'HTML_TIMESTAMP' at line 1269 of file 'Doxyfile' has become obsolete.
+         This tag has been removed.
+warning: Tag 'FORMULA_TRANSPARENT' at line 1561 of file 'Doxyfile' has become obsolete.
+         This tag has been removed.
+warning: Tag 'LATEX_SOURCE_CODE' at line 1869 of file 'Doxyfile' has become obsolete.
+         This tag has been removed.
+warning: Tag 'LATEX_TIMESTAMP' at line 1885 of file 'Doxyfile' has become obsolete.
+         This tag has been removed.
+warning: Tag 'RTF_SOURCE_CODE' at line 1959 of file 'Doxyfile' has become obsolete.
+         This tag has been removed.
+warning: Tag 'DOCBOOK_PROGRAMLISTING' at line 2064 of file 'Doxyfile' has become obsolete.
+         This tag has been removed.
+warning: Tag 'CLASS_DIAGRAMS' at line 2251 of file 'Doxyfile' has become obsolete.
+         This tag has been removed.
+warning: Tag 'DOT_FONTNAME' at line 2293 of file 'Doxyfile' has become obsolete.
+         This tag has been removed.
+warning: Tag 'DOT_FONTSIZE' at line 2300 of file 'Doxyfile' has become obsolete.
+         This tag has been removed.
+warning: Tag 'DOT_TRANSPARENT' at line 2524 of file 'Doxyfile' has become obsolete.
+         This tag has been removed.
+
+
+Configuration file 'Doxyfile' updated.
+```
 
 # Output
 ## HTML
@@ -111,7 +149,7 @@ Creates a compiled HTML Help File, `*.chm` format. Currently this file including
 - Open HTML Help Workshop
 - File->Compile and select the generated `*.hhp` file in `mixxx\doxygen\html\index.hhp`
 
-<img width="780" height="372" alt="image" src="https://github.com/user-attachments/assets/4b53a17d-03a0-4bd6-8637-e48f79deb353" />
+<img width="780" height="372" alt="Windows Help" src="https://github.com/user-attachments/assets/4b53a17d-03a0-4bd6-8637-e48f79deb353" />
 
 ```
 Microsoft HTML Help Compiler 4.74.8702
@@ -129,17 +167,32 @@ Compression decreased file by 47,429,941 bytes.
 ```
 - Open `mixxx\doxygen\html\index.chm` to view the docs
 
-# Documenting for Doxygen
-- Mixxx doxygen style guide
-- We should probably be opinionated in how doxygen comments are used in Mixxx, theres some options https://www.doxygen.nl/manual/docblocks.html
+# Documenting the Code, for Doxygen
+- TODO: Mixxx doxygen style guide. We should probably be opinionated in:
+1. Doxygen comment style. Theres some options https://www.doxygen.nl/manual/docblocks.html. Currently `///` style is adopted in the majority of files using Doxygen.
+2. cpp or *.h or both?
+3. External image files; where in the folder structure should these be supplied for docs, and when is this a worthwhile exercise to supply?
+
+## When and What To Document
 - We should also probably be opinionated about PRs for adding Doxygen comments for documentation; PRs for code cleanup are generally only encouraged if the PR is already touching that code/file.
-- There is the ability to configure a lot of output, such as which classes do or do not provide class inheritance diagrams. Since these can be configured globally with the Doxyfile, or based on tags inside the codebase that are edited in code comments, a vision for how to handle this when devs might have competing goals in their local Doxygen outputs would be good. The basic `\param` and `\brief` tags will be universal, but commands like `\hideenumvalues` might conflict, if it is placed inline in the code for an enum.
+
+The audience for Doxygen comments are other developers of various skill level.
+
+## Configuration Options
+- There is the ability to configure a lot of output, such as which classes do or do not provide class inheritance diagrams. Since these can be configured globally with the Doxyfile, or based on tags inside the codebase that are edited in code comments, a vision for how to handle this when devs might have competing goals in their local Doxygen outputs would be good. The basic `\param` and `\brief` tags will be universal, but commands like `\hideenumvalues` might conflict, if it is placed inline in the code for an enum. More information on available inline Doxygen comment commands is here: https://www.doxygen.nl/manual/commands.html
+- This would especially apply to Commands to exclude diagrams and documentation, such as `\hidecallgraph` which overrides the Configuration `CALL_GRAPH` https://www.doxygen.nl/manual/commands.html#cmdhidecallgraph
+- I suspect the best way to handle developer preferences is to encourage devs to customize their Doxyfile configuration, but leave inline commands generic / communal. This should keep the coded inline documentation useful for everyone. https://www.doxygen.nl/manual/config.html Perhaps the use of Doxygen's advanced logic commands would be acceptable, but this might clutter the codebase.
+
+## Tools for Documenting
 - Visual Studio has this extension to generate Doxygen format-templates when typing `/**` or `/*!` https://marketplace.visualstudio.com/items?itemName=FinnGegenmantel.doxygenComments
 
 # References and Examples
 
+- Doxygen FAQ and manual https://www.doxygen.nl/manual/faq.html
 - Mixxx's Github wiki https://github.com/mixxxdj/mixxx/wiki/Developer-Guide
 - Mixxx's style guide https://github.com/mixxxdj/mixxx/wiki/Coding-Guidelines
 - Mixxx's manual https://manual.mixxx.org/2.5/en/
-- DeepWiki, which has been noted to hallucinate https://deepwiki.com/mixxxdj/mixxx/1-overview
-- Another project's web-hosted Doxygen documentation and user manual: https://tttapa.github.io/Control-Surface/Doxygen/inherits.html
+- DeepWiki for Mixxx https://deepwiki.com/mixxxdj/mixxx/1-overview this is AI generated and has been noted to hallucinate 
+- Another project's web-hosted Doxygen documentation and user manual Control-Surface https://tttapa.github.io/Control-Surface/Doxygen/inherits.html 
+- Stanford's SLAC group's guide to using Doxygen https://www.slac.stanford.edu/exp/glast/wb/prod/pages/advanced_doxygen/usingDoxygen.htm and Coding Practices https://www.slac.stanford.edu/exp/glast/wb/prod/pages/softwareInfrastructure/codeRecommendations_v0r7.pdf
+ 
