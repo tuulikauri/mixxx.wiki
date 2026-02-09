@@ -45,6 +45,8 @@ src/util/borrowable_ptr.h
 The following source files, at time of writing, are an example of exemplary Doxygen comments in Mixxx:
 * TODO: make or find a perfect example of what we want devs to aim for :)
 
+In the following example, `///` comments are picked up by Doxygen from the code. The `@param` tag tells Doxygen to generate parameter documentation for the item `compute` with the description as written.
+
 ```cpp
 class ScopedTimer {
   public:
@@ -62,7 +64,8 @@ The above Doxygen documentation appears here `mixxx/doxygen/html/classScopedTime
 <details>
 <summary>Example Doxygen HTML Output (note: links wont work in this Wiki...)</summary>
 
-<div style="background-color: blue;">
+<hr>
+<div>
 <div class="header">
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> |
@@ -71,8 +74,8 @@ The above Doxygen documentation appears here `mixxx/doxygen/html/classScopedTime
 </div><!--header-->
 <div class="contents">
 <table class="memberdecls">
-<tbody><tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
-Public Member Functions</h2></td></tr>
+<tbody><tr class="heading"><td colspan="2"><h3 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h3></td></tr>
 <tr class="memitem:aef4c55b1eb4ac0abf2aeb177ecd154a1" id="r_aef4c55b1eb4ac0abf2aeb177ecd154a1"><td class="memTemplParams" colspan="2">template&lt;typename T, typename... Ts&gt; </td></tr>
 <tr class="memitem:aef4c55b1eb4ac0abf2aeb177ecd154a1 template"><td class="memItemLeft">&nbsp;</td><td class="memItemRight"><a class="el" href="#aef4c55b1eb4ac0abf2aeb177ecd154a1">ScopedTimer</a> (Stat::ComputeFlags compute, T &amp;&amp;key, Ts &amp;&amp;... args)</td></tr>
 <tr class="memitem:a4bf422598e124171757b9d0f5aa4ad6c" id="r_a4bf422598e124171757b9d0f5aa4ad6c"><td class="memTemplParams" colspan="2"><a id="a4bf422598e124171757b9d0f5aa4ad6c" name="a4bf422598e124171757b9d0f5aa4ad6c"></a>
@@ -89,9 +92,9 @@ template&lt;typename T, typename... Ts&gt; </td></tr>
 <tr class="memitem:a0724910f7f5ae8b5b3b8518ef74ee7df" id="r_a0724910f7f5ae8b5b3b8518ef74ee7df"><td class="memItemLeft"><a id="a0724910f7f5ae8b5b3b8518ef74ee7df" name="a0724910f7f5ae8b5b3b8518ef74ee7df"></a>
 void&nbsp;</td><td class="memItemRight"><b>cancel</b> ()</td></tr>
 </tbody></table>
-<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a name="doc-constructors" id="doc-constructors"></a><h3 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h3>
 <a id="aef4c55b1eb4ac0abf2aeb177ecd154a1" name="aef4c55b1eb4ac0abf2aeb177ecd154a1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aef4c55b1eb4ac0abf2aeb177ecd154a1">◆&nbsp;</a></span>ScopedTimer()</h2>
+<h3 class="memtitle"><span class="permalink"><a href="#aef4c55b1eb4ac0abf2aeb177ecd154a1">◆&nbsp;</a></span>ScopedTimer()</h3>
 
 <div class="memitem">
 <div class="memproto">
