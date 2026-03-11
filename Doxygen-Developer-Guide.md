@@ -311,6 +311,43 @@ VS2022 supports adding external tools such as Doxygen, and making them available
 ## HTML
 To view as local HTML, navigate to `/repo folder/mixxx/doxygen/html/index.html` ie beside your usual `/repo folder/mixxx/build` folder in a web browser.
 
+## QtHelp
+
+Qt Help files are appealing because similar to Windows Help Files they are a compressed, self-contained (TODO:check) way to store documentation. This might assist in sharing between developers. However they dont seem to render SVG graphics. More info here: https://doc.qt.io/qt-6/qthelp-framework.html.
+
+The steps are:
+1. Doxygen->qhp (qt help project, holds instructions for all the linked files; generated if enabled in the Doxyfile)
+1. qhp->[qhelpgenerator]->qch (qt compressed help, is a middle help artifact that cant be read yet..)
+1. Make a qhcp following Qt's example with the qch file name. (qt help collection project, tells qhelpgenerator to include the help file in the collection)
+1. qhcp->[qhelpgenerator]->qhc (qt help collection, the final file that can be opened by assistant)
+1. qhc->[assistant] to view the files
+
+`Install Qt Creator`
+C:\Qt\6.10.2\msvc2022_64\bin holds the tools qhelpgenerator.exe and assistant.exe
+
+`Enable qhg in the doxyfile and run Doxygen`
+
+C:\msys64\home\tuuli\mixxx\doxygenSync\html>`qhelpgenerator DoxygenAsQtHelp.qhp`
+```
+Building up file structure...
+Insert custom filters...
+Insert help data for filter section (1 of 1)...
+Insert files...
+Insert contents...
+Insert indices...
+Documentation successfully generated.
+```
+
+C:\msys64\home\tuuli\mixxx\doxygenSync\html>`qhelpgenerator DoxygenAsQtHelp.qhcp`
+```
+Reading collection config file...
+Creating collection file...
+```
+
+C:\msys64\home\tuuli\mixxx\doxygenSync\html>`assistant -collectionFile DoxygenAsQtHelp.qhc`
+
+This opens the file and somewhat works, but there's no graph images because QLiteHtmlWidget does not render SVG images. Perhaps a custom help browser could be used.
+
 ## Windows Help File
 To view as Windows Help File format, once Doxygen has run, you must then use Windows HTML Help Workshop to compile the output into a single file.
 
@@ -340,6 +377,17 @@ Created c:\msys64\home\tuuli\mixxx\doxygen\html\index.chm, 19,174,506 bytes
 Compression decreased file by 47,429,941 bytes.
 ```
 - Open `mixxx\doxygen\html\index.chm` to view the docs
+
+### Troubleshooting Windows Help File
+When running doxygen repeatedly it can include links in `mixxx/doxygen/html/doxygen_crawl.html` and other places to files which do not exist. Possibly this is due to Doxygen not removing or not updating old files when settings are changed in the Doxyfile. These invalid links prevent Windows HTML Help Workshop from completing.
+```
+Compiling c:\msys64\home\tuuli\mixxx\doxygen\html\index.chm
+
+HHC5013: Error: URL reference in the TOC cannot be resolved: "namespace_3globalScope_4.html#classFIFO".
+HHC5013: Error: URL reference in the TOC cannot be resolved: "namespace_3globalScope_4.html#classFIFO".
+
+The following files were not compiled:
+```
 
 # References and Examples
 
