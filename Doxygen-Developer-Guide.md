@@ -21,7 +21,8 @@ Diagrams available:
 
 # Documenting Mixxx Code, for Doxygen
 - TODO: Mixxx doxygen style guide. We should probably be opinionated in:
-1. What should be the preferred Doxygen comment style? Theres some options https://www.doxygen.nl/manual/docblocks.html. Currently `///` style is adopted in the majority of files using Doxygen.
+1. Use C++ style comment blocks, using `///` style. 
+This is adopted in the majority of Mixxx files using Doxygen and is the preferred comment stype for Mixxx. [other options](https://www.doxygen.nl/manual/docblocks.html)
 2. Should documentation comments be supplied in `*.cpp` or `*.h` or both types of files?
 3. External image files; where in the folder structure should these be supplied for docs, and when is this a worthwhile exercise to supply?
 
@@ -35,6 +36,7 @@ Doxygen output is currently not planned to be hosted and publicly available anyw
 - There is the ability to configure a lot of output, such as which classes do or do not provide class inheritance diagrams. Since these can be configured globally with the Doxyfile, or based on tags inside the codebase that are edited in code comments, a vision for how to handle this when devs might have competing goals in their local Doxygen outputs would be good. The basic `\param` and `\brief` tags will be universal, but commands like `\hideenumvalues` might conflict, if it is placed inline in the code for an enum. More information on available inline Doxygen comment commands is here: https://www.doxygen.nl/manual/commands.html
 - This would especially apply to Commands to exclude diagrams and documentation, such as `\hidecallgraph` which overrides the Configuration `CALL_GRAPH` https://www.doxygen.nl/manual/commands.html#cmdhidecallgraph
 - I suspect the best way to handle developer preferences is to encourage devs to customize their Doxyfile configuration, but leave inline commands generic / communal. This should keep the coded inline documentation useful for everyone. https://www.doxygen.nl/manual/config.html Perhaps the use of Doxygen's advanced logic commands would be acceptable, but this might clutter the codebase.
+- Could/should a pre-commit hook be added to remove these doxygen commands?
 
 ## Mixxx Examples
 
@@ -145,6 +147,14 @@ The documentation for this class was generated from the following file:<ul>
 <hr>
 
 </details>
+
+## Graphs and Diagrams
+
+Enabling caller and call diagrams can be tricky. There might be a bug in the Doxyfile settings as @callergraph and @callgraph don't seem to make a difference to only produce these graphs for a few classes. [This stack overflow](https://stackoverflow.com/questions/24060934/doxygen-is-not-generating-call-graphs-for-most-methods-functions) post details some things to try.
+
+[The doxygen manual](https://www.doxygen.nl/manual/diagrams.html) outlines various graphs.
+
+You can also insert your own graphs. More details and sample Dot graph mock ups are on the [GraphViz website](https://graphviz.org/doc/info/lang.html)
 
 
 # Installation Guide
@@ -398,7 +408,8 @@ The following files were not compiled:
 - DeepWiki for Mixxx https://deepwiki.com/mixxxdj/mixxx/1-overview this is AI generated and has been noted to hallucinate 
 - Another project's web-hosted Doxygen documentation and user manual Control-Surface https://tttapa.github.io/Control-Surface/Doxygen/inherits.html 
 - Stanford's SLAC group's guide to using Doxygen https://www.slac.stanford.edu/exp/glast/wb/prod/pages/advanced_doxygen/usingDoxygen.htm and Coding Practices https://www.slac.stanford.edu/exp/glast/wb/prod/pages/softwareInfrastructure/codeRecommendations_v0r7.pdf
+- Axom's Doxygen guidelines https://axom.readthedocs.io/en/develop/docs/sphinx/coding_guide/sec07_documentation.html#general-doxygen-usage
 
 ## Tools for Documenting
-- Visual Studio has this extension to generate Doxygen format-templates when typing `/**` or `/*!` https://marketplace.visualstudio.com/items?itemName=FinnGegenmantel.doxygenComments
+- Visual Studio has an extension to generate Doxygen format-templates when typing `///`; it automatically populates a basic block with @brief, @param <name>, @return commands when used above a function; and also includes a popup menu of potential command options when typing @. https://marketplace.visualstudio.com/items?itemName=FinnGegenmantel.doxygenComments
  
