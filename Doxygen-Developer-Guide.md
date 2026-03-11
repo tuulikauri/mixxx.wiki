@@ -1,7 +1,11 @@
 This guide aims to orient Mixxx developers to Doxygen comments, encourage their inclusion in code, and for the adventurous or documentation-hungry, generate their own local Doxygen documentation.
 
+
 # What is Doxygen?
-Doxygen is an automatic documentation generator that generates linked documentation by reading and formatting the source code and appropriately formatted comments. It also automatically generates graphical inheritance diagrams for C++ classes. 
+
+Doxygen is an automatic documentation generator that generates linked documentation by reading and formatting the source code and appropriately formatted comments. It also automatically generates graphical inheritance diagrams for C++ classes. Doxygen output is currently not planned to be hosted and publicly available anywhere. As such, it must be generated locally by developers wishing to use it. This also allows developers to customize their documentation to suit their purposes.
+
+**Mapping editors:** Doxygen does not support `*.js` or `*.xml` by default. There might be workarounds (I'm seeing notes about parsers that generate C++like code from js) but it's more suited for documenting C++.
 
 Example: https://www.doxygen.nl/manual/examples/diagrams/html/inherits.html 
 
@@ -17,26 +21,42 @@ Diagrams available:
 * Directory graph
 
 
-
-
 # Documenting Mixxx Code, for Doxygen
+
 - TODO: Mixxx doxygen style guide. We should probably be opinionated in:
 1. Use C++ style comment blocks, using `///` style. 
 This is adopted in the majority of Mixxx files using Doxygen and is the preferred comment stype for Mixxx. [other options](https://www.doxygen.nl/manual/docblocks.html)
 2. Should documentation comments be supplied in `*.cpp` or `*.h` or both types of files?
 3. External image files; where in the folder structure should these be supplied for docs, and when is this a worthwhile exercise to supply?
 
+
 ## When and What To Document
+
 1. PRs for code cleanup are generally only endorsed if the PR is already touching that code/file. Should the same apply for adding Doxygen comments for documentation?
 2. The audience for Doxygen comments are other developers of various skill level. Doxygen is not used to document for end users (DJs), instead the Mixxx Manual should be used.
 3. TODO?? What else do we want to say for devs to refer to?
 
-## Updating Doxyfile Configuration Options and inline Commands
-Doxygen output is currently not planned to be hosted and publicly available anywhere. As such, it must be generated locally by developers wishing to use it. This also allows developers to customize their documentation to suit their purposes. However, due to Doxygen's Commands and documentation comments being inline in the code, developers should keep other users in mind.
-- There is the ability to configure a lot of output, such as which classes do or do not provide class inheritance diagrams. Since these can be configured globally with the Doxyfile, or based on tags inside the codebase that are edited in code comments, a vision for how to handle this when devs might have competing goals in their local Doxygen outputs would be good. The basic `\param` and `\brief` tags will be universal, but commands like `\hideenumvalues` might conflict, if it is placed inline in the code for an enum. More information on available inline Doxygen comment commands is here: https://www.doxygen.nl/manual/commands.html
+
+## Inline Commands
+
+Doxygen includes inline commands within documentation comments. Developers should keep other users in mind and ensure that documentation matches what other developers expect to see, and especially that inline commands do not remove documentation.
+1. Do not include inline commands that affect which/how documentation is generated in PRs (mainly, any `@hideXYZ` command such as `@hidecallgraph`)
+
+Some other thoughts:
+- There is the ability to configure a lot of output, such as which classes do or do not provide class inheritance diagrams. These can be configured globally with the Doxyfile, or based on tags inside the codebase that are edited in code comments, The basic `\param` and `\brief` tags will be universal, but commands like `\hideenumvalues` might conflict between devs, if it is placed inline in the code for an enum. More information on available inline Doxygen comment commands is here: https://www.doxygen.nl/manual/commands.html
 - This would especially apply to Commands to exclude diagrams and documentation, such as `\hidecallgraph` which overrides the Configuration `CALL_GRAPH` https://www.doxygen.nl/manual/commands.html#cmdhidecallgraph
 - I suspect the best way to handle developer preferences is to encourage devs to customize their Doxyfile configuration, but leave inline commands generic / communal. This should keep the coded inline documentation useful for everyone. https://www.doxygen.nl/manual/config.html Perhaps the use of Doxygen's advanced logic commands would be acceptable, but this might clutter the codebase.
 - Could/should a pre-commit hook be added to remove these doxygen commands?
+
+
+## Graphs and Diagrams
+
+Enabling caller and call diagrams can be tricky. There might be a bug in the Doxyfile settings as @callergraph and @callgraph don't seem to make a difference to only produce these graphs for a few classes. [This stack overflow](https://stackoverflow.com/questions/24060934/doxygen-is-not-generating-call-graphs-for-most-methods-functions) post details some things to try.
+
+[The doxygen manual](https://www.doxygen.nl/manual/diagrams.html) outlines various graphs.
+
+You can also insert your own graphs. More details and sample Dot graph mock ups are on the [GraphViz website](https://graphviz.org/doc/info/lang.html)
+
 
 ## Mixxx Examples
 
@@ -52,8 +72,8 @@ In the following example, `///` comments are picked up by Doxygen from the code.
 ```cpp
 class ScopedTimer {
   public:
-    // Allows the timer to contain a format string which is only assembled
-    // when we're not in `--developer` mode.
+    /// Allows the timer to contain a format string which is only assembled
+    /// when we're not in `--developer` mode.
     /// @param compute Flags to use for the Stat::ComputeFlags (can be omitted)
     /// @param key The format string as QStringLiteral to identify the timer
     /// @param args The arguments to pass to the format string
@@ -148,16 +168,10 @@ The documentation for this class was generated from the following file:<ul>
 
 </details>
 
-## Graphs and Diagrams
-
-Enabling caller and call diagrams can be tricky. There might be a bug in the Doxyfile settings as @callergraph and @callgraph don't seem to make a difference to only produce these graphs for a few classes. [This stack overflow](https://stackoverflow.com/questions/24060934/doxygen-is-not-generating-call-graphs-for-most-methods-functions) post details some things to try.
-
-[The doxygen manual](https://www.doxygen.nl/manual/diagrams.html) outlines various graphs.
-
-You can also insert your own graphs. More details and sample Dot graph mock ups are on the [GraphViz website](https://graphviz.org/doc/info/lang.html)
-
 
 # Installation Guide
+
+Running Doxygen on the full codebase is the most useful. It will generate about 1GB of data, and take a few hours (though you can also select a small piece of the code to parse). Now that you know what you are embarking on...
 
 https://www.doxygen.nl/manual/install.html
 
@@ -179,8 +193,24 @@ For generating single-file windows help `*.chm` docs, tell Doxygen to generate t
 
 TODO: Provide a few template Doxyfiles for various Mixxx formats, that devs can use and tweak for their local Doxygen outputs
 
+
+## Updating Doxyfile Configuration Options
+
+Editing Doxyfile options that change the dot graphs will trigger a large operation; when run on the full /src/ directory this might take three hours or more. Editing Doxyfile options that only change the HTML and parsing are much quicker (a few minutes), as Doxygen reuses the graphs already produced if they have not changed, and the output directory includes them already.
+
+You can test Doxyfile on a few files by changing these options to select a smaller section of the code, and output the test to a different directory.
+```
+INPUT                  = src/
+RECURSIVE              = YES
+EXCLUDE                =
+EXCLUDE_PATTERNS       = */test/*
+OUTPUT_DIRECTORY       = doxygen/all
+```
+
+
 # Generating
-It takes a few minutes, perhaps up to 30 minutes on a slower computer for doxygen to read all the codebase the first time.
+
+If all the graphs are turned on, and Doxygen is run on the `/src/` directory, it takes a few hours for doxygen to process all the codebase the first time, and generates about 1GB and 90,000 files in the `OUTPUT_DIRECTORY`.
 
 <details>
 <summary>Output and warnings from running Doxygen</summary>
@@ -298,14 +328,19 @@ Configuration file 'Doxyfile' updated.
 
 
 ## Command Line
+
 Run `doxygen Doxyfile` from the repos root folder.
 For example: `C:\msys64\home\tuuli\mixxx> doxygen Doxyfile`
 Status messages will be in the command line.
 
+
 ## Visual Studio (for Integration into the IDE)
+
 VS2022 supports adding external tools such as Doxygen, and making them available inside VS2022. Once configured they can be run from the Tools menu, and the output will be visible in the Output dialog.
 
+
 ### Visual Studio 2022 Config
+
 - Tools->External Tools->Add
 - Title: `doxygen`
 - Command: `C:\Program Files\doxygen\bin\doxygen.exe`
@@ -313,13 +348,19 @@ VS2022 supports adding external tools such as Doxygen, and making them available
 - Initial Directory: `$(SolutionDir)`
 - Use output window: `tick, yes`
 
+
 ### Running and Output
+
 - Tools->Doxygen
 - In the output window, for doxygen (same dropdown as you would select and see cmake or build output; select doxygen instead) you'll see the same CLI output.
 
+
 # Viewing Documentation Output
+
 ## HTML
+
 To view as local HTML, navigate to `/repo folder/mixxx/doxygen/html/index.html` ie beside your usual `/repo folder/mixxx/build` folder in a web browser.
+
 
 ## QtHelp
 
@@ -358,7 +399,9 @@ C:\msys64\home\tuuli\mixxx\doxygenSync\html>`assistant -collectionFile DoxygenAs
 
 This opens the file and somewhat works, but there's no graph images because QLiteHtmlWidget does not render SVG images. Perhaps a custom help browser could be used.
 
+
 ## Windows Help File
+
 To view as Windows Help File format, once Doxygen has run, you must then use Windows HTML Help Workshop to compile the output into a single file.
 
 Windows HTML Help Workshop needs to first be installed; it is not officially supported or supplied anymore from Microsoft.
@@ -399,6 +442,7 @@ HHC5013: Error: URL reference in the TOC cannot be resolved: "namespace_3globalS
 The following files were not compiled:
 ```
 
+
 # References and Examples
 
 - Doxygen FAQ and manual https://www.doxygen.nl/manual/faq.html
@@ -410,6 +454,8 @@ The following files were not compiled:
 - Stanford's SLAC group's guide to using Doxygen https://www.slac.stanford.edu/exp/glast/wb/prod/pages/advanced_doxygen/usingDoxygen.htm and Coding Practices https://www.slac.stanford.edu/exp/glast/wb/prod/pages/softwareInfrastructure/codeRecommendations_v0r7.pdf
 - Axom's Doxygen guidelines https://axom.readthedocs.io/en/develop/docs/sphinx/coding_guide/sec07_documentation.html#general-doxygen-usage
 
+
 ## Tools for Documenting
+
 - Visual Studio has an extension to generate Doxygen format-templates when typing `///`; it automatically populates a basic block with @brief, @param <name>, @return commands when used above a function; and also includes a popup menu of potential command options when typing @. https://marketplace.visualstudio.com/items?itemName=FinnGegenmantel.doxygenComments
  
